@@ -1,0 +1,20 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Sparkles } from "lucide-react";
+import { EmptyState, PageHeader, apiRequest, money } from "@/components/ui";
+
+const monthLabels = Array.from({ length: 12 }, (_, index) => new Date(2025, index, 1).toLocaleString(undefined, { month: "short" }));
+export default function AnalyticsPage() {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => { apiRequest("/api/predictions").then(setData).catch((e) => setError(e.message)); }, []);
+  return <div>
+    <PageHeader eyebrow="Spend smarter next month" title="Predictive insights" description="Three forecasting methods estimate upcoming expenses from the last 12 months." />
+    {error && <div className="mb-4 rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error}</div>}
+    {!data && !error && <div className="card h-96 animate-pulse bg-slate-100 dark:bg-slate-900" />}
+    {data && <><div className="mb-5 flex items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50 p-4 text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/50 dark:text-indigo-200"><Sparkles size={20} /><p className="text-sm">Forecast for <strong>{new Date(data.year, data.month - 1).toLocaleString(undefined, { month: "long", year: "numeric" })}</strong>. Results are estimates, not financial advice.</p></div>
+      {data.categories.length ? <div className="space-y-5">{data.categories.map((category) => <section className="card p-5" key={category.categoryId}><div className="mb-4 flex flex-wrap items-start justify-between gap-2"><div><h2 className="font-bold text-slate-900 dark:text-white">{category.name}</h2><p className="muted mt-1">Next month forecast</p></div><span className="rounded-full px-3 py-1 text-xs font-semibold" style={{ backgroundColor: `${category.color}20`, color: category.color }}>12-month history</span></div><div className="grid gap-3 sm:grid-cols-3"><div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800"><p className="text-xs font-medium text-slate-500">Simple moving average</p><p className="mt-2 text-xl font-bold">{money(category.sma)}</p><p className="mt-1 text-xs text-slate-400">MAE {money(category.accuracy.sma.mae)} · RMSE {money(category.accuracy.sma.rmse)}</p></div><div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800"><p className="text-xs font-medium text-slate-500">Weighted moving average</p><p className="mt-2 text-xl font-bold">{money(category.wma)}</p><p className="mt-1 text-xs text-slate-400">MAE {money(category.accuracy.wma.mae)} · RMSE {money(category.accuracy.wma.rmse)}</p></div><div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800"><p className="text-xs font-medium text-slate-500">Linear regression</p><p className="mt-2 text-xl font-bold">{money(category.regression)}</p><p className="mt-1 text-xs text-slate-400">MAE {money(category.accuracy.regression.mae)} · RMSE {money(category.accuracy.regression.rmse)}</p></div></div><div className="mt-5 h-[260px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={[...category.history.map((actual, index) => ({ month: monthLabels[index], actual })), { month: "Forecast", SMA: category.sma, WMA: category.wma, Regression: category.regression }]}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="month" tickLine={false} axisLine={false} /><YAxis tickFormatter={(value) => `$${value}`} tickLine={false} axisLine={false} /><Tooltip formatter={(value) => money(value)} /><Legend /><Bar dataKey="actual" name="Actual" fill={category.color} radius={[4, 4, 0, 0]} /><Bar dataKey="SMA" fill="#818cf8" radius={[4, 4, 0, 0]} /><Bar dataKey="WMA" fill="#a78bfa" radius={[4, 4, 0, 0]} /><Bar dataKey="Regression" fill="#34d399" radius={[4, 4, 0, 0]} /></BarChart></ResponsiveContainer></div></section>)}</div> : <section className="card"><EmptyState title="Not enough expense history yet" description="Add category expenses; forecasts become useful as data accumulates." /></section>}</>}
+  </div>;
+}

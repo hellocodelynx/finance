@@ -1,5 +1,6 @@
 node_modules
 .next
+.next-dev
 .next-dev-fresh
 .env*
 !.env.example

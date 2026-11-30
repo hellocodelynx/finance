@@ -44,9 +44,9 @@ All API routes return `{ success, data }` on success and `{ success: false, erro
 
 ```text
 app/
-  (auth)/login, register/
-  (dashboard)/dashboard, transactions, budgets, reports, analytics, admin/
-  api/                         Next.js route handlers (Node.js)
+  (auth)/                        Login and registration pages
+  (app)/                         Authenticated finance pages
+  api/                           Next.js route handlers (Node.js)
 components/                     Shared UI, charts, navigation
 lib/                            MongoDB, auth, API utilities, forecasting
 models/                         Mongoose schemas and indexes

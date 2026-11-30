@@ -39,7 +39,7 @@ export default function AppShell({ children }) {
     <>
       <div className="flex h-[76px] items-center gap-3 px-5">
         <div className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 text-lg font-bold text-white shadow-md">L</div>
-        {!collapsed && <div><p className="font-bold leading-5 text-slate-900 dark:text-white">Lumen</p><p className="text-[11px] text-slate-400">PERSONAL FINANCE</p></div>}
+        {!collapsed && <div><p className="font-bold leading-5 text-slate-900 dark:text-white">RTM</p><p className="text-[11px] text-slate-400">PERSONAL FINANCE</p></div>}
       </div>
       <div className="px-3 pt-5">
         <p className={`mb-3 px-3 text-[10px] font-bold uppercase tracking-[.18em] text-slate-400 ${collapsed ? "hidden" : ""}`}>Workspace</p>

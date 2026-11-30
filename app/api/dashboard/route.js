@@ -2,6 +2,7 @@ import connectDB from "@/lib/db";
 import { withApi, success } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import Transaction from "@/models/Transaction";
+import Category from "@/models/Category";
 import Budget from "@/models/Budget";
 import Alert from "@/models/Alert";
 
@@ -42,7 +43,7 @@ export const GET = withApi(async (request) => {
       { $project: { _id: 1, amount: 1, categoryId: 1, name: { $ifNull: ["$category.name", "Category"] }, color: { $ifNull: ["$category.color", "#6366f1"] }, spent: { $ifNull: [{ $arrayElemAt: ["$actual.spent", 0] }, 0] } } },
       { $sort: { name: 1 } }
     ]),
-    Transaction.find(baseMatch).populate("categoryId", "name color").sort({ date: -1 }).limit(6).lean(),
+    Transaction.find(baseMatch).populate({ path: "categoryId", model: Category, select: "name color" }).sort({ date: -1 }).limit(6).lean(),
     Alert.find({ userId: user._id, read: false }).sort({ createdAt: -1 }).limit(5).lean(),
     Alert.countDocuments({ userId: user._id, read: false })
   ]);

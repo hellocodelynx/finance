@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Lumen | Expense & Budget",
+  title: "RTM | Expense & Budget",
   description: "Personal finance dashboard with budgets and predictive insights."
 };
 

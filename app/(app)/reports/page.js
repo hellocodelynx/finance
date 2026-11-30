@@ -24,14 +24,14 @@ export default function ReportsPage() {
     const content = rows.map((row) => row.map((field) => `"${String(field).replaceAll('"', '""')}"`).join(",")).join("\r\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
-    link.download = `lumen-report-${period}-${year}-${month}.csv`; link.click(); URL.revokeObjectURL(link.href);
+    link.download = `RTM-report-${period}-${year}-${month}.csv`; link.click(); URL.revokeObjectURL(link.href);
   }
   async function pdf() {
     if (!data) return;
     try {
       const { jsPDF } = await import("jspdf");
       const doc = new jsPDF();
-      doc.setFontSize(20); doc.text("Lumen Finance Report", 14, 20);
+      doc.setFontSize(20); doc.text("RTM Finance Report", 14, 20);
       doc.setFontSize(11); doc.text(`${period === "year" ? "Year" : new Date(year, month - 1).toLocaleString(undefined, { month: "long" })} ${year}`, 14, 29);
       doc.text(`Income: ${money(income)}   Expenses: ${money(expense)}   Balance: ${money(income - expense)}`, 14, 40);
       doc.setFontSize(9); let y = 52;
@@ -45,7 +45,7 @@ export default function ReportsPage() {
         doc.text(String(item.note || "").slice(0, 25), 150, y);
         y += 6;
       });
-      doc.save(`lumen-report-${period}-${year}-${month}.pdf`);
+      doc.save(`RTM-report-${period}-${year}-${month}.pdf`);
     } catch (error) { setNotice({ type: "error", text: `Could not create PDF: ${error.message}` }); }
   }
   const chartData = data?.series.reduce((result, item) => {
